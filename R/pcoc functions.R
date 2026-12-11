@@ -722,7 +722,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3)) %>%
         ungroup() %>%
-        mutate(bm1_met = ifelse(ready_for_care_to_episode_start <= 1, 1,0)) %>%
+        mutate(bm1_met = if_else(ready_for_care_to_episode_start <= 1, 1,0)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(met = sum(bm1_met, na.rm = T),
                   denom = n()) %>%
@@ -730,13 +730,20 @@ benchmarks <- function(data = df_report_all,
         unique() %>%
         filter(denom != 0) %>%
         mutate(perc_met = met/denom*100) %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N')) %>%
+
         ungroup() %>%
         group_by(!!!syms(rank_within)) %>%
         arrange(!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
     }
 
@@ -751,7 +758,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3)) %>%
         ungroup() %>%
-        mutate(bm1_met = ifelse(ready_for_care_to_episode_start <= 1, 1,0)) %>%
+        mutate(bm1_met = if_else(ready_for_care_to_episode_start <= 1, 1,0)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(met = sum(bm1_met, na.rm = T),
                   denom = n()) %>%
@@ -759,13 +766,13 @@ benchmarks <- function(data = df_report_all,
         unique() %>%
         filter(denom != 0) %>%
         mutate(perc_met = met/denom*100) %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N')) %>%
         ungroup() %>%
-        mutate(comb_reportid = ifelse(report_id %in% c(report_ids), 'sel',report_id)) %>%
+        mutate(comb_reportid = if_else(report_id %in% c(report_ids), 'sel',report_id)) %>%
         group_by(report, comb_reportid) %>%
-        mutate(report_id = ifelse(sel_serv == 'Y', 'sel',report_id),
-               met = ifelse(sel_serv == 'Y', sum(met),met),
-               denom = ifelse(sel_serv == 'Y', sum(denom),denom)) %>%
+        mutate(report_id = if_else(sel_serv == 'Y', 'sel',report_id),
+               met = if_else(sel_serv == 'Y', sum(met),met),
+               denom = if_else(sel_serv == 'Y', sum(denom),denom)) %>%
         select(-perc_met) %>%
         unique() %>%
         mutate(perc_met = met/denom*100) %>%
@@ -774,7 +781,13 @@ benchmarks <- function(data = df_report_all,
         arrange(!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
 
     }
@@ -790,7 +803,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3)) %>%
         ungroup() %>%
-        mutate(bm1_met = ifelse(ready_for_care_to_episode_start <= 1, 1,0)) %>%
+        mutate(bm1_met = if_else(ready_for_care_to_episode_start <= 1, 1,0)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(met = sum(bm1_met, na.rm = T),
                   denom = n()) %>%
@@ -798,13 +811,19 @@ benchmarks <- function(data = df_report_all,
         unique() %>%
         filter(denom != 0) %>%
         mutate(perc_met = met/denom*100) %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N')) %>%
         ungroup() %>%
         group_by(!!!syms(rank_within)) %>%
         arrange(!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
 
     }
@@ -836,7 +855,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3)
         ) %>%
-        mutate(bm2_met = ifelse(phase_length <= 3, 1,0)) %>%
+        mutate(bm2_met = if_else(phase_length <= 3, 1,0)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(met = sum(bm2_met, na.rm = T),
                   denom = n()) %>%
@@ -844,13 +863,19 @@ benchmarks <- function(data = df_report_all,
         unique() %>%
         filter(denom != 0) %>%
         mutate(perc_met = met/denom*100) %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N')) %>%
         ungroup() %>%
         group_by(!!!syms(rank_within)) %>%
         arrange(!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
     }
 
@@ -862,7 +887,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3)
         ) %>%
-        mutate(bm2_met = ifelse(phase_length <= 3, 1,0)) %>%
+        mutate(bm2_met = if_else(phase_length <= 3, 1,0)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(met = sum(bm2_met, na.rm = T),
                   denom = n()) %>%
@@ -870,13 +895,14 @@ benchmarks <- function(data = df_report_all,
         unique() %>%
         filter(denom != 0) %>%
         mutate(perc_met = met/denom*100) %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = as.character(sel_serv)) %>%
         ungroup() %>%
-        mutate(comb_reportid = ifelse(report_id %in% c(report_ids), 'sel',report_id)) %>%
+        mutate(comb_reportid = if_else(report_id %in% c(report_ids), 'sel',report_id)) %>%
         group_by(report, comb_reportid) %>%
-        mutate(report_id = ifelse(sel_serv == 'Y', 'sel',report_id),
-               met = ifelse(sel_serv == 'Y', sum(met),met),
-               denom = ifelse(sel_serv == 'Y', sum(denom),denom)) %>%
+        mutate(report_id = if_else(sel_serv == 'Y', 'sel',report_id),
+               met = if_else(sel_serv == 'Y', sum(met),met),
+               denom = if_else(sel_serv == 'Y', sum(denom),denom)) %>%
         select(-perc_met) %>%
         unique() %>%
         mutate(perc_met = met/denom*100) %>%
@@ -885,7 +911,13 @@ benchmarks <- function(data = df_report_all,
         arrange(!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
 
     }
@@ -898,7 +930,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3)
         ) %>%
-        mutate(bm2_met = ifelse(phase_length <= 3, 1,0)) %>%
+        mutate(bm2_met = if_else(phase_length <= 3, 1,0)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(met = sum(bm2_met, na.rm = T),
                   denom = n()) %>%
@@ -906,13 +938,19 @@ benchmarks <- function(data = df_report_all,
         unique() %>%
         filter(denom != 0) %>%
         mutate(perc_met = met/denom*100) %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N')) %>%
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N')) %>%
         ungroup() %>%
         group_by(!!!syms(rank_within)) %>%
         arrange(!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
 
     }
@@ -1060,27 +1098,33 @@ benchmarks <- function(data = df_report_all,
 
     if(length(report_ids)==1){
       tbl_bm3 <- tbl_bm3 %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N'),
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N'),
                denom = met + nmet) %>%
         ungroup() %>%
         group_by(benchmark,!!!syms(rank_within)) %>%
         arrange(benchmark,!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
     }
 
     if(length(report_ids)>1 & Report_ID_split == 'N'){
       tbl_bm3 <- tbl_bm3 %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N'),
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N'),
                denom = met + nmet) %>%
-        mutate(comb_reportid = ifelse(report_id %in% c(report_ids), 'sel',report_id)) %>%
+        mutate(comb_reportid = if_else(report_id %in% c(report_ids), 'sel',report_id)) %>%
         group_by(report, comb_reportid, benchmark) %>%
-        mutate(report_id = ifelse(sel_serv == 'Y', 'sel',report_id),
-               met = ifelse(sel_serv == 'Y', sum(met),met),
-               nmet = ifelse(sel_serv == 'Y', sum(nmet),nmet),
-               denom = ifelse(sel_serv == 'Y', sum(denom),denom)) %>%
+        mutate(report_id = if_else(sel_serv == 'Y', 'sel',report_id),
+               met = if_else(sel_serv == 'Y', sum(met),met),
+               nmet = if_else(sel_serv == 'Y', sum(nmet),nmet),
+               denom = if_else(sel_serv == 'Y', sum(denom),denom)) %>%
         select(-perc_met) %>%
         unique() %>%
         mutate(perc_met = met/denom*100) %>%
@@ -1089,14 +1133,20 @@ benchmarks <- function(data = df_report_all,
         arrange(benchmark,!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
 
     }
 
     if(length(report_ids)>1 & Report_ID_split == 'Y'){
       tbl_bm3 <- tbl_bm3 %>%
-        mutate(sel_serv = ifelse(report_id %in% c(report_ids), 'Y','N'),
+        mutate(sel_serv = if_else(report_id %in% c(report_ids), 'Y','N'),
                denom = met + nmet) %>%
         mutate(perc_met = met/denom*100) %>%
         ungroup() %>%
@@ -1104,7 +1154,13 @@ benchmarks <- function(data = df_report_all,
         arrange(benchmark,!!!lapply(rank_within, function(col) call2(desc, sym(col))), desc(perc_met)) %>%
         filter(denom >= 10 | (report_id %in% report_ids & denom != 0)) %>%
         mutate(rank = row_number()) %>%
-        mutate(cdf = 100 - (rank - 1) / (max(rank) - 1) * 100) %>%
+        mutate(cdf = if (all(is.na(rank))) {
+          NA_real_
+        } else if (max(rank, na.rm = TRUE) == 1) {
+          100
+        } else {
+          100 - (rank - 1) / (max(rank, na.rm = TRUE) - 1) * 100
+        }) %>%
         ungroup()
 
     }
@@ -1134,7 +1190,7 @@ benchmarks <- function(data = df_report_all,
                !is.na(report_id),
                episode_setting_group %in% c(1:3),
                report_id %in% c(report_ids)) %>%
-        mutate(report_id = ifelse(report_id %in% c(report_ids), 'sel',report_id)) %>%
+        mutate(report_id = if_else(report_id %in% c(report_ids), 'sel',report_id)) %>%
         group_by(!!!syms(group_by)) %>%
         summarise(
           across(
